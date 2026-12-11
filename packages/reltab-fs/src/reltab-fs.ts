@@ -21,7 +21,8 @@ import {
 } from "reltab";
 import * as reltabDuckDB from "reltab-duckdb";
 import { DuckDBDriver } from "reltab-duckdb";
-import { isS3BrowsePath, listS3, s3BrowseDisplayName, s3FilePath, sdkCredentials } from "./s3browse";
+import { sdkCredentials } from "./s3client";
+import { isS3BrowsePath, listS3, s3BrowseDisplayName, s3FilePath } from "./s3browse";
 
 export { isS3BrowsePath } from "./s3browse";
 
@@ -274,5 +275,5 @@ const localfsDataSourceProvider: DataSourceProvider = {
 
 registerProvider(localfsDataSourceProvider);
 
-// DuckDB's S3 credentials come from the AWS SDK, as the listings' do:
+// DuckDB's S3 credentials come from the AWS SDK, which finds them sooner (see s3client.ts):
 reltabDuckDB.setS3CredentialSource(sdkCredentials);

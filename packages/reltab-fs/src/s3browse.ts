@@ -3,11 +3,10 @@
  * (the root `s3://`), and a bucket's folders and files (`s3://bucket/` or
  * `s3://bucket/folder/`). DuckDB reads S3 files but can't list a folder or
  * the buckets, so this lists them with the AWS SDK. Its credentials come from
- * the same places as DuckDB's (see reltab-duckdb's s3utils.ts): AWS_PROFILE
- * (an SSO profile included), or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.
+ * the same places as DuckDB's (see s3client.ts).
  */
 import type { S3Client } from "@aws-sdk/client-s3";
-import type { S3Credentials } from "reltab-duckdb";
+import { s3Client } from "./s3client";
 
 /** A bucket or folder to browse: `s3://`, `s3://bucket`, `s3://bucket/folder/`. Not a file or a pattern. */
 export const isS3BrowsePath = (pathname: string): boolean => {
@@ -76,7 +75,6 @@ export interface S3Entry {
 /** At most this many entries of a folder are listed (10 requests). */
 export const S3_MAX_ENTRIES = 10_000;
 
-let clientPromise: Promise<S3Client> | null = null;
 let anonymousClientPromise: Promise<S3Client> | null = null;
 
 /** For a public bucket, when there are no credentials: requests that aren't signed. */
@@ -100,44 +98,7 @@ const anonymousS3Client = (): Promise<S3Client> => {
 const isNoCredentialsError = (err: unknown): boolean =>
   /CredentialsProviderError|Could not load credentials/i.test(`${(err as any)?.name ?? ""} ${(err as any)?.message ?? err}`);
 
-const s3Client = (): Promise<S3Client> => {
-  if (clientPromise === null) {
-    clientPromise = (async () => {
-      const { S3Client } = await import("@aws-sdk/client-s3");
-      // The profile's region, if it has one (listing the buckets needs one, and
-      // a bucket elsewhere is found by following S3's redirect):
-      let region = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION;
-      if (!region) {
-        const probe = new S3Client({});
-        try {
-          region = await probe.config.region();
-        } catch {
-          region = "us-east-1";
-        } finally {
-          probe.destroy();
-        }
-      }
-      return new S3Client({ region, followRegionRedirects: true });
-    })();
-  }
-  return clientPromise;
-};
 
-/**
- * AWS credentials for DuckDB, from the AWS SDK (see reltab-duckdb's
- * setS3CredentialSource): the same ones the listing uses, quickly.
- */
-export const sdkCredentials = async (): Promise<S3Credentials> => {
-  const client = await s3Client();
-  const creds = await client.config.credentials();
-  return {
-    accessKeyId: creds.accessKeyId,
-    secretAccessKey: creds.secretAccessKey,
-    sessionToken: creds.sessionToken,
-    expiration: creds.expiration,
-    region: await client.config.region(),
-  };
-};
 
 /** Says what to do about errors that are about credentials or access. */
 export const s3ListError = (err: unknown, what: string): Error => {

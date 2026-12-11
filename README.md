@@ -19,15 +19,17 @@ This opens a window with a scrollable view of the whole file. A few clicks in th
 
 Tad renders the table with its own grid, which draws only the rows and columns in view. It scrolls through the whole of a large data set (millions of rows) smoothly, and asks DuckDB only for the rows on screen. A 50-million-row CSV (5.9 GB) opens in under 3 seconds on an M-series Mac.
 
+Tad also opens files that aren't on disk: **File › Open Location** (⌘L, or Ctrl+L) takes an `s3://`, `https://` or other address DuckDB reads, or a pattern such as `s3://my-bucket/logs/*.parquet` to open many files as one table. A link copied from the S3 console is opened as its `s3://` address.
+
 The [Quick Start](doc/site/quickstart.html) (Help › Quick Start Guide in the app) walks through opening files, the column menu, filters, pivot tables, saving and export.
 
 ## Files in S3
 
-Tad opens files in S3 by their URL, from the command line or with **File › Open Location** (⌘L / Ctrl+L), where links copied from the S3 console work too:
+Tad opens files in S3 by their URL:
 
     $ tad s3://my-bucket/path/events.parquet
 
-A bucket or folder (`s3://my-bucket/` or `s3://my-bucket/path/`) is browsed in Data sources: open its folders, and click a file to see it. When `AWS_PROFILE` or `AWS_ACCESS_KEY_ID` is set, Data sources also has **Amazon S3**, with every bucket the credentials can list.
+A bucket or folder (`tad s3://my-bucket/` or `tad s3://my-bucket/path/`) is browsed in Data sources: open its folders, and click a file to see it. When `AWS_PROFILE` or `AWS_ACCESS_KEY_ID` is set, Data sources also has **Amazon S3**, with every bucket the credentials can list.
 
 For a private bucket, Tad uses your AWS credentials: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (plus `AWS_SESSION_TOKEN` for temporary credentials) if they're set, or else the profile `AWS_PROFILE` names in `~/.aws/config` (the default profile if it's unset), with static keys, SSO (run `aws sso login` first) or a `credential_process`. On a Mac, an app opened from the Finder or the `tad` command doesn't get your shell's environment; `launchctl setenv AWS_PROFILE my-profile` sets it for apps opened after it.
 

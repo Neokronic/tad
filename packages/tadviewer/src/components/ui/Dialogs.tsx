@@ -311,10 +311,7 @@ export const OpenTableDialog: React.FC<{
   );
 };
 
-/**
- * File › Open Location: an S3 or web address, or a path, typed or pasted. A
- * bucket or folder (ending in "/") is browsed in Data sources.
- */
+/** File › Open Location: an S3 or web address, or a path, typed or pasted. */
 export const OpenLocationDialog: React.FC<{
   open: boolean;
   onOpen: (location: string) => void;
@@ -385,8 +382,8 @@ export const OpenLocationDialog: React.FC<{
         <p className="tui-dialog-text tui-hint">Opens {opensAs}</p>
       ) : null}
       <p className="tui-dialog-text tui-hint">
-        A file; a pattern such as s3://bucket/folder/*.parquet, to open many files as one table; or a bucket or
-        folder ending in /, to browse in Data sources. Links copied from the S3 console work too.
+        A file, or a pattern such as s3://bucket/folder/*.parquet to open many files as one table. Links copied
+        from the S3 console work too.
       </p>
     </TadDialog>
   );

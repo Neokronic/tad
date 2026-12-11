@@ -36,10 +36,7 @@ const s3AddressOfUrl = (url: URL): string | null => {
   return null;
 };
 
-/**
- * The address to open for what was typed, or why it can't be opened. A
- * bucket or folder (`s3://bucket/folder/`) is browsed in Data sources.
- */
+/** The address to open for what was typed, or why it can't be opened. */
 export const normalizeLocation = (text: string): LocationResult => {
   let s = text.trim();
   if (s.length >= 2 && (s[0] === '"' || s[0] === "'") && s[s.length - 1] === s[0]) {
