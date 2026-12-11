@@ -4,7 +4,7 @@ import { GridPane, OpenURLFn } from "./GridPane";
 import { FilterBar } from "./ui/FilterBar";
 import { ViewSidebar } from "./ui/ViewSidebar";
 import { ActivityBar } from "./ui/ActivityBar";
-import { DataSourcePanel } from "./ui/DataSourcePanel";
+import { DataSourceHost, DataSourcePanel } from "./ui/DataSourcePanel";
 import { Toast } from "./ui/Toast";
 import { FormulaBar } from "./ui/FormulaBar";
 import {
@@ -57,6 +57,8 @@ export interface AppPaneBaseProps {
   onSelectionChange?: (data: SelectionChangeData) => void;
   /** Opens an address from File › Open Location (an S3 or web address, or a path); without it, there's no such dialog. */
   onOpenLocation?: (location: string) => void;
+  /** Adds and removes data sources (S3 connections); without it, Data sources can't. */
+  dataSourceHost?: DataSourceHost;
 }
 
 export type AppPaneProps = AppPaneBaseProps & oneref.StateRefProps<AppState>;
@@ -108,6 +110,7 @@ export const AppPane: React.FunctionComponent<AppPaneProps> = ({
   onCellClick,
   onSelectionChange,
   onOpenLocation,
+  dataSourceHost,
 }: AppPaneProps) => {
   const { activity } = appState;
   const dataSourceExpanded = activity === "DataSource";
@@ -201,6 +204,7 @@ export const AppPane: React.FunctionComponent<AppPaneProps> = ({
       stateRef={stateRef}
       openPath={viewState?.dsPath ?? null}
       onOpenLocation={onOpenLocation ? () => actions.setOpenLocationDialogOpen(true, stateRef) : undefined}
+      host={dataSourceHost}
     />
   );
   mainContents = (
