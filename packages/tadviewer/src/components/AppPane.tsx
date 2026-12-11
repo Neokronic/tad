@@ -57,7 +57,7 @@ export interface AppPaneBaseProps {
   onSelectionChange?: (data: SelectionChangeData) => void;
   /** Opens an address from File › Open Location (an S3 or web address, or a path); without it, there's no such dialog. */
   onOpenLocation?: (location: string) => void;
-  /** Adds and removes data sources (S3 connections); without it, Data sources can't. */
+  /** Adds and removes data sources (S3 connections, folders); without it, Data sources can't. */
   dataSourceHost?: DataSourceHost;
 }
 
